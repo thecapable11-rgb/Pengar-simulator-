@@ -10,15 +10,28 @@
 </head>
 <body><main>
 <h1>Pengar Simulator</h1>
-<section class="balance"><small>DINA PENGAR</small><div class="money" id="balance">32 500 kr</div><div class="sub">Tillgängligt saldo</div><div class="meta"><span class="month" id="month">Januari 2037</span><span id="salaryInfo">Månadslön efter skatt: 32 500 kr</span></div></section>
+<section class="balance"><small>DINA PENGAR</small><div class="money" id="balance">32 500 kr</div><div class="sub">Tillgängligt saldo</div><div class="meta"><span class="month" id="month">Januari</span><span id="salaryInfo">Månadslön efter skatt: 32 500 kr</span></div></section>
 <nav class="tabs" aria-label="Spelmeny">
-<button class="tab active" data-tab="jobs">Jobb</button><button class="tab" data-tab="shop">Köp saker</button><button class="tab" data-tab="bills">Räkningar</button><button class="tab" data-tab="history">Historik</button>
+<button class="tab active" data-tab="jobs">Jobb</button><button class="tab" data-tab="shop">Köp saker</button><button class="tab" data-tab="loans">Lån</button><button class="tab" data-tab="bills">Räkningar</button><button class="tab" data-tab="history">Historik</button>
 </nav>
 <section class="panel" id="jobs"><h2>Välj ditt jobb</h2><p class="hint">Byt yrke när du vill. Lönen betalas ut automatiskt när du går till nästa månad. Lönerna är ungefärliga svenska månadslöner före skatt; nettolönen är en förenklad speluppskattning.</p><div class="field"><label for="jobSearch">Sök bland jobben</label><input id="jobSearch" placeholder="Exempel: läkare, busschaufför, lärare..."></div><div id="jobItems" class="jobgrid"></div><p class="notice">Löneunderlag: SCB:s lönestatistik för 2025 där yrkesuppgifter finns. En del yrkeslöner är avrundade uppskattningar för spelet. <a href="https://www.scb.se/en/finding-statistics/statistics-by-subject-area/labour-market/wages-salaries-and-labour-costs/salary-structures-whole-economy/" target="_blank" rel="noopener" style="color:var(--accent)">Källa: SCB</a>.</p></section>
 <section class="panel hidden" id="shop"><h2>Butik</h2><p class="hint">Köp bilar, bostäder, elektronik, möbler och annat. Du måste ha tillräckligt med pengar på kontot.</p><div class="filters"><select id="category"><option value="Alla">Alla kategorier</option><option value="Bilar">Bilar</option><option value="Bostäder">Bostäder</option><option value="Elektronik">Elektronik</option><option value="Möbler">Möbler</option><option value="Fritid">Fritid</option><option value="Övrigt">Övrigt</option></select><input id="itemSearch" placeholder="Sök vara..."></div><div id="shopItems" class="items"></div></section>
+<section class="panel hidden" id="loans">
+<h2>Bank och lån</h2>
+<p class="hint">Låneutrymmet baseras på ditt jobb och din lön. I spelet kan du låna till stora köp eller andra utgifter.</p>
+<div class="items">
+ <div class="item"><div><strong>Din totala skuld</strong><span>Alla aktiva lån</span></div><b id="loanDebt">0 kr</b></div>
+ <div class="item"><div><strong>Maximalt låneutrymme</strong><span>Upp till 54 gånger din månadslön före skatt, minus befintliga lån</span></div><b id="loanAvailable">0 kr</b></div>
+ <div class="item"><div><strong>Ungefärlig månadsbetalning</strong><span>Ränta och återbetalning på befintliga lån</span></div><b id="loanMonthly">0 kr</b></div>
+</div>
+<div class="field"><label for="loanAmount">Hur mycket vill du låna?</label><input id="loanAmount" type="number" min="1000" step="1000" placeholder="Exempel: 500000"></div>
+<div class="row"><button class="action" id="takeLoan">Ansök om lån</button></div>
+<h2 style="margin-top:20px">Dina lån</h2><div id="loanItems" class="items"></div>
+<p class="notice">Spelregler: Låneutrymmet är en förenklad spelmodell, inte ett verkligt lånelöfte. Spelet räknar med 5 % årlig ränta och återbetalning på 1 % av ursprungligt lånebelopp per månad. Betalningen dras automatiskt när du får nästa lön.</p>
+</section>
 <section class="panel hidden" id="bills"><h2>Räkningar</h2><p class="hint">Betala månadens utgifter. Varje räkning kan betalas en gång per månad.</p><div id="billItems" class="items"></div><p class="notice">Obetalda räkningar försvinner inte automatiskt, men listan återställs vid ny månad. Kom ihåg att betala det du vill.</p></section>
 <section class="panel hidden" id="history"><h2>Transaktioner</h2><p class="hint">Dina senaste köp, räkningar och löneutbetalningar.</p><div class="log" id="log"></div><div class="row"><button class="action secondary" id="reset">Återställ spelet</button></div><p class="notice">Återställning tar bort sparat saldo och historik i den här webbläsaren.</p></section>
-<section class="panel" style="margin-top:12px"><div class="item" style="background:transparent;padding:0"><div><strong id="currentJob">Ditt jobb: Civilingenjör</strong><span id="currentSalary">42 000 kr före skatt / 32 500 kr efter skatt</span></div><button class="action" id="nextMonth">Nästa månad + lön</button></div></section>
+<section class="panel" style="margin-top:12px"><div class="item" style="background:transparent;padding:0"><div><strong id="currentJob">Ditt jobb: Civilingenjör</strong><span id="currentSalary">42 000 kr före skatt / 32 500 kr efter skatt</span></div><button class="action" id="nextMonth">Nästa lön</button></div></section>
 <p class="notice">Spelet sparar automatiskt i webbläsaren på den här enheten.</p>
 </main>
 <script>
@@ -54,7 +67,66 @@ const jobs=[
  {name:'Arkitekt',gross:48000,net:36500,area:'Teknik'},
  {name:'Pilot',gross:75000,net:52000,area:'Transport'},
  {name:'Fastighetsmäklare',gross:50000,net:37800,area:'Ekonomi'},
- {name:'Vaktmästare',gross:32000,net:26200,area:'Service'}
+ {name:'Vaktmästare',gross:32000,net:26200,area:'Service'},
+ // Civilingenjörsinriktningar
+ {name:'Civilingenjör – maskinteknik',gross:52000,net:39000,area:'Civilingenjör · Maskinteknik'},
+ {name:'Civilingenjör – elektroteknik',gross:55000,net:41000,area:'Civilingenjör · Elektroteknik'},
+ {name:'Civilingenjör – datateknik',gross:57000,net:42000,area:'Civilingenjör · Datateknik'},
+ {name:'Civilingenjör – teknisk fysik',gross:56000,net:41500,area:'Civilingenjör · Teknisk fysik'},
+ {name:'Civilingenjör – industriell ekonomi',gross:59000,net:43000,area:'Civilingenjör · Industriell ekonomi'},
+ {name:'Civilingenjör – samhällsbyggnad',gross:51000,net:38500,area:'Civilingenjör · Samhällsbyggnad'},
+ {name:'Civilingenjör – kemiteknik',gross:53000,net:39500,area:'Civilingenjör · Kemiteknik'},
+ {name:'Civilingenjör – teknisk design',gross:50000,net:37800,area:'Civilingenjör · Teknisk design'},
+ {name:'Civilingenjör – bioteknik',gross:51000,net:38500,area:'Civilingenjör · Bioteknik'},
+ {name:'Civilingenjör – energi och miljö',gross:52000,net:39000,area:'Civilingenjör · Energi och miljö'},
+ {name:'Civilingenjör – rymdteknik',gross:55000,net:41000,area:'Civilingenjör · Rymdteknik'},
+ {name:'Civilingenjör – automation och mekatronik',gross:55000,net:41000,area:'Civilingenjör · Automation'},
+ {name:'Civilingenjör – materialteknik',gross:51000,net:38500,area:'Civilingenjör · Materialteknik'},
+ {name:'Civilingenjör – väg och vatten',gross:52000,net:39000,area:'Civilingenjör · Väg och vatten'},
+ // Fler teknik- och IT-yrken
+ {name:'AI-ingenjör',gross:60000,net:43500,area:'Teknik · AI'},
+ {name:'Data engineer',gross:57000,net:42000,area:'Teknik · Data'},
+ {name:'IT-säkerhetsspecialist',gross:59000,net:43000,area:'Teknik · IT-säkerhet'},
+ {name:'Systemutvecklare',gross:54000,net:40000,area:'Teknik · Utveckling'},
+ {name:'UX-designer',gross:47000,net:35900,area:'Teknik · Design'},
+ {name:'Nätverkstekniker',gross:43000,net:33800,area:'Teknik · Nätverk'},
+ {name:'Automationsingenjör',gross:51000,net:38500,area:'Teknik · Automation'},
+ {name:'Projektledare inom teknik',gross:59000,net:43000,area:'Teknik · Projektledning'},
+ // Fler vård- och omsorgsyrken
+ {name:'Kirurg',gross:95000,net:62000,area:'Vård · Läkar-specialitet'},
+ {name:'Barnläkare',gross:90000,net:59500,area:'Vård · Läkar-specialitet'},
+ {name:'Psykiater',gross:92000,net:60500,area:'Vård · Läkar-specialitet'},
+ {name:'Anestesiolog',gross:98000,net:63500,area:'Vård · Läkar-specialitet'},
+ {name:'Distriktsläkare',gross:85000,net:57000,area:'Vård · Läkar-specialitet'},
+ {name:'Barnmorska',gross:46000,net:35500,area:'Vård'},
+ {name:'Fysioterapeut',gross:39000,net:31100,area:'Vård'},
+ {name:'Psykolog',gross:49000,net:37100,area:'Vård'},
+ {name:'Apotekare',gross:46000,net:35500,area:'Vård'},
+ {name:'Biomedicinsk analytiker',gross:39000,net:31100,area:'Vård'},
+ {name:'Ambulanssjuksköterska',gross:47000,net:35900,area:'Vård'},
+ // Fler skol- och samhällsyrken
+ {name:'Rektor',gross:59000,net:43000,area:'Skola'},
+ {name:'Speciallärare',gross:47000,net:35900,area:'Skola'},
+ {name:'Studie- och yrkesvägledare',gross:39000,net:31100,area:'Skola'},
+ {name:'Kriminalutredare',gross:44000,net:34500,area:'Samhälle'},
+ {name:'Brandinspektör',gross:43000,net:33800,area:'Samhälle'},
+ {name:'Kriminalvårdare',gross:34000,net:27700,area:'Samhälle'},
+ // Fler ekonomi-, service- och hantverksyrken
+ {name:'Controller',gross:56000,net:41500,area:'Ekonomi'},
+ {name:'Revisor',gross:52000,net:39000,area:'Ekonomi'},
+ {name:'Redovisningsekonom',gross:43000,net:33800,area:'Ekonomi'},
+ {name:'HR-specialist',gross:47000,net:35900,area:'Ekonomi'},
+ {name:'Marknadsförare',gross:45000,net:35000,area:'Ekonomi'},
+ {name:'Säljare',gross:39000,net:31100,area:'Service'},
+ {name:'Logistiker',gross:46000,net:35500,area:'Transport'},
+ {name:'Lokförare',gross:49000,net:37100,area:'Transport'},
+ {name:'Flygledare',gross:75000,net:52000,area:'Transport'},
+ {name:'VVS-montör',gross:42000,net:33100,area:'Hantverk'},
+ {name:'Svetsare',gross:39000,net:31100,area:'Hantverk'},
+ {name:'Arbetsledare bygg',gross:49000,net:37100,area:'Hantverk'},
+ {name:'Fastighetstekniker',gross:38000,net:30300,area:'Service'},
+ {name:'Hotellchef',gross:47000,net:35900,area:'Service'},
+ {name:'Konditor',gross:32000,net:26200,area:'Service'}
 ];
 const goods=[
  ['Bilar','Volvo V40 (begagnad)',85000],['Bilar','Toyota Corolla',145000],['Bilar','Volkswagen Golf',175000],['Bilar','Tesla Model 3',380000],['Bilar','Volvo XC60',420000],['Bilar','BMW 3-serie',390000],['Bilar','Audi A6',460000],['Bilar','Mercedes-Benz C-klass',480000],['Bilar','Porsche 911',1450000],['Bilar','Ferrari Roma',2800000],['Bilar','Liten begagnad bil',45000],['Bilar','Familje-SUV',310000],
@@ -65,22 +137,57 @@ const goods=[
  ['Övrigt','Kläder',2500],['Övrigt','Klocka',5500],['Övrigt','Present',1000],['Övrigt','Köksutrustning',3500],['Övrigt','Kaffe',45],['Övrigt','Restaurangmiddag',450]
 ];
 const bills=[['Hyra',8500],['Mat och livsmedel',3500],['El',550],['Mobilabonnemang',299],['Internet',399],['Hemförsäkring',180],['Bilförsäkring',850],['Bensin / laddning',1400],['Parkering',600],['Gymkort',399],['Streaming',179]];
-let state={balance:32500,month:0,paid:[],history:[],job:'Civilingenjör'};
-try{const saved=localStorage.getItem('pengar-simulator-v2')||localStorage.getItem('civilingenjor-sim');if(saved){const old=JSON.parse(saved);state={...state,...old};if(!old.job)state.job='Civilingenjör'}}catch(e){}
+let state={balance:32500,month:0,paid:[],history:[],job:'Civilingenjör',loans:[]};
+try{const saved=localStorage.getItem('pengar-simulator-v2')||localStorage.getItem('civilingenjor-sim');if(saved){const old=JSON.parse(saved);state={...state,...old};if(!old.job)state.job='Civilingenjör';if(!Array.isArray(state.loans))state.loans=[]}}catch(e){}
 function activeJob(){return jobs.find(j=>j.name===state.job)||jobs[0]}
+function totalDebt(){return state.loans.reduce((s,l)=>s+l.balance,0)}
+function maxBorrowing(){return Math.max(0,activeJob().gross*12*4.5-totalDebt())}
+function loanMonthlyPayment(){return state.loans.reduce((s,l)=>s+(l.balance*0.05/12)+(l.original*0.01),0)}
+function renderLoans(){
+ const debt=totalDebt(),available=maxBorrowing(),monthly=loanMonthlyPayment();
+ document.getElementById('loanDebt').textContent=fmt(debt);
+ document.getElementById('loanAvailable').textContent=fmt(available);
+ document.getElementById('loanMonthly').textContent=fmt(monthly);
+ document.getElementById('loanItems').innerHTML=state.loans.length?state.loans.map((l,i)=>`<div class="item"><div><strong>Lån #${i+1}</strong><span>Ursprungligt: ${fmt(l.original)} · Ränta: 5 %</span><span>Kvar att betala: ${fmt(l.balance)}</span></div><b>${fmt(l.balance)}</b></div>`).join(''):'<div class="empty">Du har inga lån just nu.</div>';
+ const input=document.getElementById('loanAmount');input.max=Math.floor(available);
+ document.getElementById('takeLoan').disabled=available<1000;
+}
 function save(){try{localStorage.setItem('pengar-simulator-v2',JSON.stringify(state))}catch(e){}}
-function dateLabel(){return months[state.month%12]+' '+(2037+Math.floor(state.month/12))}
+function dateLabel(){return months[state.month%12]}
 function transact(name,amount){state.balance+=amount;state.history.push({name,amount,date:dateLabel()});render()}
 function renderJobs(){const q=document.getElementById('jobSearch').value.toLowerCase();document.getElementById('jobItems').innerHTML=jobs.filter(j=>j.name.toLowerCase().includes(q)||j.area.toLowerCase().includes(q)).map(j=>`<div class="job ${state.job===j.name?'selected':''}"><strong>${j.name}</strong><small>${j.area}</small><b>${fmt(j.gross)} / mån före skatt</b><small>Ca ${fmt(j.net)} efter skatt</small>${state.job===j.name?'<button class="action secondary" disabled>Valt jobb</button>':`<button class="action" onclick="chooseJob('${j.name.replaceAll("'","\\'")}')">Välj jobb</button>`}</div>`).join('')||'<div class="empty">Inga jobb hittades.</div>'}
 function chooseJob(name){state.job=name;render()}
 function renderShop(){const cat=document.getElementById('category').value,q=document.getElementById('itemSearch').value.toLowerCase();const list=goods.filter(g=>(cat==='Alla'||g[0]===cat)&&g[1].toLowerCase().includes(q));document.getElementById('shopItems').innerHTML=list.map(g=>{const i=goods.indexOf(g);return `<div class="item"><div><strong>${g[1]}</strong><span>${g[0]} · ${fmt(g[2])}</span></div><button class="action" onclick="buy(${i})" ${state.balance<g[2]?'disabled':''}>Köp</button></div>`}).join('')||'<div class="empty">Inga saker hittades.</div>'}
 function renderBills(){document.getElementById('billItems').innerHTML=bills.map(([n,v],i)=>`<div class="item"><div><strong>${n}</strong><span>${fmt(v)} per månad</span></div><button class="action ${state.paid.includes(i)?'secondary':''}" onclick="pay(${i})" ${state.paid.includes(i)||state.balance<v?'disabled':''}>${state.paid.includes(i)?'Betald':'Betala'}</button></div>`).join('')}
-function render(){const j=activeJob();document.getElementById('balance').textContent=fmt(state.balance);document.getElementById('month').textContent=dateLabel();document.getElementById('salaryInfo').textContent='Månadslön efter skatt: '+fmt(j.net);document.getElementById('currentJob').textContent='Ditt jobb: '+j.name;document.getElementById('currentSalary').textContent=fmt(j.gross)+' före skatt / '+fmt(j.net)+' efter skatt';renderJobs();renderShop();renderBills();document.getElementById('log').innerHTML=state.history.length?state.history.slice().reverse().slice(0,80).map(x=>`<div class="logentry"><span>${x.name}<br><span style="color:var(--muted)">${x.date}</span></span><b class="${x.amount>=0?'plus':'minus'}">${x.amount>=0?'+':''}${fmt(x.amount)}</b></div>`).join(''):'<div class="empty">Inga transaktioner ännu.</div>';save()}
+function render(){const j=activeJob();document.getElementById('balance').textContent=fmt(state.balance);document.getElementById('month').textContent=dateLabel();document.getElementById('salaryInfo').textContent='Månadslön efter skatt: '+fmt(j.net);document.getElementById('currentJob').textContent='Ditt jobb: '+j.name;document.getElementById('currentSalary').textContent=fmt(j.gross)+' före skatt / '+fmt(j.net)+' efter skatt';renderJobs();renderShop();renderBills();renderLoans();document.getElementById('log').innerHTML=state.history.length?state.history.slice().reverse().slice(0,80).map(x=>`<div class="logentry"><span>${x.name}<br><span style="color:var(--muted)">${x.date}</span></span><b class="${x.amount>=0?'plus':'minus'}">${x.amount>=0?'+':''}${fmt(x.amount)}</b></div>`).join(''):'<div class="empty">Inga transaktioner ännu.</div>';save()}
 function buy(i){const [cat,name,price]=goods[i];if(state.balance>=price)transact('Köp: '+name,-price)}
 function pay(i){const [name,price]=bills[i];if(state.balance>=price&&!state.paid.includes(i)){state.paid.push(i);transact('Räkning: '+name,-price)}}
-document.getElementById('nextMonth').addEventListener('click',()=>{state.month++;state.paid=[];transact('Månadslön – '+activeJob().name,activeJob().net)});
-document.getElementById('jobSearch').addEventListener('input',renderJobs);document.getElementById('category').addEventListener('change',renderShop);document.getElementById('itemSearch').addEventListener('input',renderShop);
-document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));['jobs','shop','bills','history'].forEach(id=>document.getElementById(id).classList.toggle('hidden',id!==b.dataset.tab))}));
-document.getElementById('reset').addEventListener('click',()=>{if(confirm('Vill du återställa hela spelet? Ditt saldo och historik nollställs.')){state={balance:32500,month:0,paid:[],history:[],job:'Civilingenjör'};render()}});
+function takeLoan(){
+ const amount=Math.floor(Number(document.getElementById('loanAmount').value));
+ const available=Math.floor(maxBorrowing());
+ if(!Number.isFinite(amount)||amount<1000){alert('Ange ett lånebelopp på minst 1 000 kr.');return}
+ if(amount>available){alert('Beloppet är högre än ditt låneutrymme. Ditt max är '+fmt(available)+'.');return}
+ state.loans.push({original:amount,balance:amount});
+ transact('Nytt lån',amount);
+ document.getElementById('loanAmount').value='';
+}
+document.getElementById('nextMonth').addEventListener('click',()=>{
+ state.month++;state.paid=[];
+ transact('Månadslön – '+activeJob().name,activeJob().net);
+ let payment=0;
+ state.loans.forEach(l=>{
+   if(l.balance>0){
+     const interest=l.balance*0.05/12;
+     const principal=Math.min(l.balance,l.original*0.01);
+     const due=interest+principal;
+     l.balance=Math.max(0,l.balance-principal);
+     payment+=due;
+   }
+ });
+ if(payment>0)transact('Månadsbetalning på lån',-payment);
+});
+document.getElementById('takeLoan').addEventListener('click',takeLoan);document.getElementById('jobSearch').addEventListener('input',renderJobs);document.getElementById('category').addEventListener('change',renderShop);document.getElementById('itemSearch').addEventListener('input',renderShop);
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));['jobs','shop','loans','bills','history'].forEach(id=>document.getElementById(id).classList.toggle('hidden',id!==b.dataset.tab))}));
+document.getElementById('reset').addEventListener('click',()=>{if(confirm('Vill du återställa hela spelet? Ditt saldo och historik nollställs.')){state={balance:32500,month:0,paid:[],history:[],job:'Civilingenjör',loans:[]};render()}});
 render();
 </script></body></html>
