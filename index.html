@@ -1,105 +1,86 @@
 <!doctype html>
 <html lang="sv">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Civilingenjör – Pengasimulator</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pengar Simulator</title>
 <style>
-:root{color-scheme:dark;--bg:#10131a;--panel:#1a202b;--panel2:#222b39;--text:#f4f6fb;--muted:#aab4c3;--accent:#79d6a5;--line:#303b4b;--red:#ff8585}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px system-ui,-apple-system,Segoe UI,sans-serif}
-main{max-width:680px;margin:0 auto;padding:22px 16px 40px}
-h1{font-size:20px;margin:0 0 14px;font-weight:650}
-.balance{background:linear-gradient(135deg,#203a34,#1a2930);border:1px solid #31584a;border-radius:18px;padding:20px;margin-bottom:16px}
-.balance small{color:#c4dfd1;letter-spacing:.04em}.money{font-size:36px;font-weight:750;margin:5px 0 2px;letter-spacing:-.04em}.sub{color:#c4dfd1;font-size:13px}
-.meta{display:flex;justify-content:space-between;gap:12px;margin-top:16px;color:#d4e4dc;font-size:13px}
-.tabs{display:flex;gap:8px;overflow-x:auto;padding:2px 0 12px}
-.tab{border:1px solid var(--line);background:var(--panel);color:var(--muted);padding:10px 14px;border-radius:12px;white-space:nowrap;font:inherit;cursor:pointer}
-.tab.active{background:#d9f8e7;color:#123426;border-color:#d9f8e7;font-weight:700}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}
-h2{font-size:17px;margin:0 0 5px}.hint{color:var(--muted);font-size:13px;margin:0 0 14px}
-.items{display:grid;gap:9px}
-.item{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--panel2);padding:12px;border-radius:12px}
-.item strong{display:block;font-size:14px}.item span{display:block;color:var(--muted);font-size:12px;margin-top:2px}
-button.action{border:0;border-radius:10px;background:var(--accent);color:#10251b;padding:9px 12px;font-weight:750;cursor:pointer;white-space:nowrap}
-button.action:disabled{opacity:.35;cursor:not-allowed}
-.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-input{min-width:0;width:100%;background:#111722;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:11px;font:inherit}
-.field{display:grid;gap:6px;margin:10px 0}.field label{font-size:13px;color:var(--muted)}
-.secondary{background:var(--panel2)!important;color:var(--text)!important;border:1px solid var(--line)!important}
-.log{display:grid;gap:8px}.logentry{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:13px}.plus{color:var(--accent)}.minus{color:var(--red)}
-.notice{color:var(--muted);font-size:12px;margin-top:12px;line-height:1.5}
-.hidden{display:none}.month{font-weight:650}
-@media(max-width:420px){main{padding:16px 12px}.money{font-size:32px}.item{align-items:flex-start}.item button{padding:8px 9px}}
+:root{color-scheme:dark;--bg:#10131a;--panel:#1a202b;--panel2:#222b39;--text:#f4f6fb;--muted:#aab4c3;--accent:#79d6a5;--line:#303b4b;--red:#ff8585;--gold:#f2ca78}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px system-ui,-apple-system,Segoe UI,sans-serif}main{max-width:760px;margin:0 auto;padding:20px 14px 42px}h1{font-size:20px;margin:0 0 14px;font-weight:700}.balance{background:linear-gradient(135deg,#203a34,#1a2930);border:1px solid #31584a;border-radius:18px;padding:20px;margin-bottom:15px}.balance small{color:#c4dfd1;letter-spacing:.05em}.money{font-size:36px;font-weight:800;margin:5px 0 2px;letter-spacing:-.04em}.sub{color:#c4dfd1;font-size:13px}.meta{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:15px;color:#d4e4dc;font-size:13px}.tabs{display:flex;gap:7px;overflow-x:auto;padding:2px 0 12px}.tab{border:1px solid var(--line);background:var(--panel);color:var(--muted);padding:10px 13px;border-radius:12px;white-space:nowrap;font:inherit;cursor:pointer}.tab.active{background:#d9f8e7;color:#123426;border-color:#d9f8e7;font-weight:750}.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}h2{font-size:17px;margin:0 0 5px}.hint{color:var(--muted);font-size:13px;margin:0 0 14px;line-height:1.45}.items{display:grid;gap:9px}.item{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--panel2);padding:12px;border-radius:12px;min-width:0}.item strong{display:block;font-size:14px}.item span{display:block;color:var(--muted);font-size:12px;margin-top:3px;line-height:1.4}.item b{white-space:nowrap;font-size:14px}button.action{border:0;border-radius:10px;background:var(--accent);color:#10251b;padding:9px 12px;font-weight:750;cursor:pointer;white-space:nowrap}button.action:disabled{opacity:.35;cursor:not-allowed}.secondary{background:var(--panel2)!important;color:var(--text)!important;border:1px solid var(--line)!important}.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}select,input{min-width:0;width:100%;background:#111722;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:11px;font:inherit}.field{display:grid;gap:6px;margin:10px 0}.field label{font-size:13px;color:var(--muted)}.log{display:grid;gap:7px}.logentry{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:13px}.plus{color:var(--accent)}.minus{color:var(--red)}.notice{color:var(--muted);font-size:12px;margin-top:12px;line-height:1.5}.hidden{display:none}.month{font-weight:700}.tag{display:inline-block;font-size:10px;color:#c9d5e5;border:1px solid #465267;border-radius:99px;padding:2px 7px;margin-top:4px}.group{font-size:12px;color:var(--gold);font-weight:700;margin:14px 0 7px}.jobgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.job{background:var(--panel2);padding:12px;border-radius:12px;border:1px solid transparent}.job.selected{border-color:var(--accent)}.job strong{font-size:13px;display:block}.job small{display:block;color:var(--muted);font-size:11px;margin:4px 0 8px}.job b{font-size:13px}.job button{margin-top:9px;width:100%}.filters{display:flex;gap:8px;margin:12px 0}.filters select{flex:1}.empty{color:var(--muted);font-size:13px;padding:12px 0}@media(max-width:480px){main{padding:15px 11px}.money{font-size:32px}.jobgrid{grid-template-columns:1fr}.item{align-items:flex-start}.item button{padding:8px 9px}}
 </style>
 </head>
-<body>
-<main>
-  <h1>Civilingenjör – Pengasimulator</h1>
-  <section class="balance">
-    <small>DINA PENGAR</small>
-    <div class="money" id="balance">32 500 kr</div>
-    <div class="sub">Tillgängligt saldo</div>
-    <div class="meta"><span class="month" id="month">Januari 2037</span><span id="salary">Nästa lön: 32 500 kr</span></div>
-  </section>
-
-  <nav class="tabs" aria-label="Spelmeny">
-    <button class="tab active" data-tab="shop">Köpa</button>
-    <button class="tab" data-tab="bills">Räkningar</button>
-    <button class="tab" data-tab="salary">Lön</button>
-    <button class="tab" data-tab="history">Historik</button>
-  </nav>
-
-  <section class="panel" id="shop">
-    <h2>Saker att köpa</h2><p class="hint">Välj något att köpa. Kostnaden dras direkt från ditt saldo.</p>
-    <div class="items" id="shopItems"></div>
-  </section>
-  <section class="panel hidden" id="bills">
-    <h2>Räkningar</h2><p class="hint">Betala dina återkommande utgifter.</p>
-    <div class="items" id="billItems"></div>
-    <p class="notice">Räkningarna återställs när du går vidare till nästa månad.</p>
-  </section>
-  <section class="panel hidden" id="salary">
-    <h2>Din anställning</h2><p class="hint">Du arbetar som civilingenjör i Sverige.</p>
-    <div class="item"><div><strong>Månadslön före skatt</strong><span>Exempelvärde i simulatorn</span></div><b>42 000 kr</b></div>
-    <div class="item"><div><strong>Lön efter skatt</strong><span>Ungefärligt spelvärde</span></div><b>32 500 kr</b></div>
-    <div class="row"><button class="action" id="nextMonth">Gå till nästa månad + få lön</button></div>
-    <p class="notice">Spelet använder en förenklad nettolön. Verklig skatt beror bland annat på kommun och skattetabell.</p>
-  </section>
-  <section class="panel hidden" id="history">
-    <h2>Transaktioner</h2><p class="hint">Dina senaste köp, betalningar och löner.</p>
-    <div class="log" id="log"><div class="notice">Inga transaktioner ännu.</div></div>
-  </section>
-  <p class="notice">Kort simulator: köp saker, betala räkningar och få lön varje månad. Spelet sparar automatiskt i den här webbläsaren.</p>
+<body><main>
+<h1>Pengar Simulator</h1>
+<section class="balance"><small>DINA PENGAR</small><div class="money" id="balance">32 500 kr</div><div class="sub">Tillgängligt saldo</div><div class="meta"><span class="month" id="month">Januari 2037</span><span id="salaryInfo">Månadslön efter skatt: 32 500 kr</span></div></section>
+<nav class="tabs" aria-label="Spelmeny">
+<button class="tab active" data-tab="jobs">Jobb</button><button class="tab" data-tab="shop">Köp saker</button><button class="tab" data-tab="bills">Räkningar</button><button class="tab" data-tab="history">Historik</button>
+</nav>
+<section class="panel" id="jobs"><h2>Välj ditt jobb</h2><p class="hint">Byt yrke när du vill. Lönen betalas ut automatiskt när du går till nästa månad. Lönerna är ungefärliga svenska månadslöner före skatt; nettolönen är en förenklad speluppskattning.</p><div class="field"><label for="jobSearch">Sök bland jobben</label><input id="jobSearch" placeholder="Exempel: läkare, busschaufför, lärare..."></div><div id="jobItems" class="jobgrid"></div><p class="notice">Löneunderlag: SCB:s lönestatistik för 2025 där yrkesuppgifter finns. En del yrkeslöner är avrundade uppskattningar för spelet. <a href="https://www.scb.se/en/finding-statistics/statistics-by-subject-area/labour-market/wages-salaries-and-labour-costs/salary-structures-whole-economy/" target="_blank" rel="noopener" style="color:var(--accent)">Källa: SCB</a>.</p></section>
+<section class="panel hidden" id="shop"><h2>Butik</h2><p class="hint">Köp bilar, bostäder, elektronik, möbler och annat. Du måste ha tillräckligt med pengar på kontot.</p><div class="filters"><select id="category"><option value="Alla">Alla kategorier</option><option value="Bilar">Bilar</option><option value="Bostäder">Bostäder</option><option value="Elektronik">Elektronik</option><option value="Möbler">Möbler</option><option value="Fritid">Fritid</option><option value="Övrigt">Övrigt</option></select><input id="itemSearch" placeholder="Sök vara..."></div><div id="shopItems" class="items"></div></section>
+<section class="panel hidden" id="bills"><h2>Räkningar</h2><p class="hint">Betala månadens utgifter. Varje räkning kan betalas en gång per månad.</p><div id="billItems" class="items"></div><p class="notice">Obetalda räkningar försvinner inte automatiskt, men listan återställs vid ny månad. Kom ihåg att betala det du vill.</p></section>
+<section class="panel hidden" id="history"><h2>Transaktioner</h2><p class="hint">Dina senaste köp, räkningar och löneutbetalningar.</p><div class="log" id="log"></div><div class="row"><button class="action secondary" id="reset">Återställ spelet</button></div><p class="notice">Återställning tar bort sparat saldo och historik i den här webbläsaren.</p></section>
+<section class="panel" style="margin-top:12px"><div class="item" style="background:transparent;padding:0"><div><strong id="currentJob">Ditt jobb: Civilingenjör</strong><span id="currentSalary">42 000 kr före skatt / 32 500 kr efter skatt</span></div><button class="action" id="nextMonth">Nästa månad + lön</button></div></section>
+<p class="notice">Spelet sparar automatiskt i webbläsaren på den här enheten.</p>
 </main>
 <script>
 const fmt=n=>Math.round(n).toLocaleString('sv-SE')+' kr';
-let state={balance:32500,month:0,paid:[],history:[]};
-try{const saved=localStorage.getItem('civilingenjor-sim');if(saved)state={...state,...JSON.parse(saved)}}catch(e){}
 const months=['Januari','Februari','Mars','April','Maj','Juni','Juli','Augusti','September','Oktober','November','December'];
-const salary=32500;
-const purchases=[
- ['Kaffe',45],['Middag på restaurang',250],['Nya hörlurar',1200],['Mobiltelefon',8500],
- ['TV',9000],['Soffa',7500],['Gaming-PC',12000],['Semesterresa',8500],
- ['Begagnad bil',115000],['Möbler till hemmet',18000]
+const jobs=[
+ {name:'Civilingenjör',gross:52000,net:39000,area:'Teknik'},
+ {name:'Busschaufför',gross:34000,net:27000,area:'Transport'},
+ {name:'Lastbilschaufför',gross:34500,net:27300,area:'Transport'},
+ {name:'Tågförare',gross:48000,net:36500,area:'Transport'},
+ {name:'Taxichaufför',gross:30500,net:24700,area:'Transport'},
+ {name:'Läkare',gross:62000,net:44500,area:'Vård'},
+ {name:'Specialistläkare',gross:98500,net:63500,area:'Vård'},
+ {name:'Sjuksköterska',gross:42800,net:33700,area:'Vård'},
+ {name:'Undersköterska',gross:34200,net:27700,area:'Vård'},
+ {name:'Tandläkare',gross:54000,net:40000,area:'Vård'},
+ {name:'Veterinär',gross:53000,net:39500,area:'Vård'},
+ {name:'Lärare',gross:45000,net:35000,area:'Skola'},
+ {name:'Förskollärare',gross:36500,net:29400,area:'Skola'},
+ {name:'Polis',gross:42000,net:33100,area:'Samhälle'},
+ {name:'Brandman',gross:36500,net:29400,area:'Samhälle'},
+ {name:'Programmerare',gross:55000,net:41000,area:'Teknik'},
+ {name:'IT-tekniker',gross:42000,net:33100,area:'Teknik'},
+ {name:'Elektriker',gross:40500,net:32100,area:'Hantverk'},
+ {name:'Rörmokare',gross:41000,net:32400,area:'Hantverk'},
+ {name:'Snickare',gross:38500,net:30700,area:'Hantverk'},
+ {name:'Kock',gross:33500,net:27200,area:'Service'},
+ {name:'Butiksmedarbetare',gross:33000,net:26900,area:'Service'},
+ {name:'Restaurang servitör',gross:30500,net:24900,area:'Service'},
+ {name:'Städare',gross:28600,net:23600,area:'Service'},
+ {name:'Ekonom',gross:48000,net:36500,area:'Ekonomi'},
+ {name:'Jurist',gross:60000,net:43500,area:'Ekonomi'},
+ {name:'Arkitekt',gross:48000,net:36500,area:'Teknik'},
+ {name:'Pilot',gross:75000,net:52000,area:'Transport'},
+ {name:'Fastighetsmäklare',gross:50000,net:37800,area:'Ekonomi'},
+ {name:'Vaktmästare',gross:32000,net:26200,area:'Service'}
 ];
-const bills=[['Hyra',8500],['Mat',3500],['El',550],['Mobilabonnemang',299],['Internet',399],['Hemförsäkring',180]];
-function save(){localStorage.setItem('civilingenjor-sim',JSON.stringify(state))}
-function render(){
- document.getElementById('balance').textContent=fmt(state.balance);
- document.getElementById('month').textContent=months[state.month%12]+' '+(2037+Math.floor(state.month/12));
- document.getElementById('salary').textContent='Nästa lön: '+fmt(salary);
- document.getElementById('shopItems').innerHTML=purchases.map(([n,v],i)=>`<div class="item"><div><strong>${n}</strong><span>${fmt(v)}</span></div><button class="action" onclick="buy(${i})" ${state.balance<v?'disabled':''}>Köp</button></div>`).join('');
- document.getElementById('billItems').innerHTML=bills.map(([n,v],i)=>`<div class="item"><div><strong>${n}</strong><span>${fmt(v)}</span></div><button class="action ${state.paid.includes(i)?'secondary':''}" onclick="pay(${i})" ${state.paid.includes(i)||state.balance<v?'disabled':''}>${state.paid.includes(i)?'Betald':'Betala'}</button></div>`).join('');
- document.getElementById('log').innerHTML=state.history.length?state.history.slice().reverse().map(x=>`<div class="logentry"><span>${x.name}<br><span style="color:var(--muted)">${x.date}</span></span><b class="${x.amount>=0?'plus':'minus'}">${x.amount>=0?'+':''}${fmt(x.amount)}</b></div>`).join(''):'<div class="notice">Inga transaktioner ännu.</div>';
- save();
-}
+const goods=[
+ ['Bilar','Volvo V40 (begagnad)',85000],['Bilar','Toyota Corolla',145000],['Bilar','Volkswagen Golf',175000],['Bilar','Tesla Model 3',380000],['Bilar','Volvo XC60',420000],['Bilar','BMW 3-serie',390000],['Bilar','Audi A6',460000],['Bilar','Mercedes-Benz C-klass',480000],['Bilar','Porsche 911',1450000],['Bilar','Ferrari Roma',2800000],['Bilar','Liten begagnad bil',45000],['Bilar','Familje-SUV',310000],
+ ['Bostäder','Liten bostadsrätt',1250000],['Bostäder','Tvåa i Göteborg',2250000],['Bostäder','Trea i Göteborg',3150000],['Bostäder','Radhus',3900000],['Bostäder','Villa',5200000],['Bostäder','Stor villa med garage',7200000],['Bostäder','Sommarstuga',1850000],['Bostäder','Lyxlägenhet',6500000],
+ ['Elektronik','Mobiltelefon',9500],['Elektronik','Laptop',14500],['Elektronik','Gaming-PC',18000],['Elektronik','TV 55 tum',8500],['Elektronik','TV 75 tum',16500],['Elektronik','Surfplatta',6500],['Elektronik','Hörlurar',2800],['Elektronik','Spelkonsol',6500],['Elektronik','Kamera',12000],
+ ['Möbler','Soffa',9500],['Möbler','Säng',8500],['Möbler','Matbord och stolar',6500],['Möbler','Skrivbord',2500],['Möbler','Gamingstol',3200],['Möbler','Garderob',4200],['Möbler','Komplett vardagsrum',28000],['Möbler','Komplett sovrum',22000],
+ ['Fritid','Semesterresa',18000],['Fritid','Cykel',6500],['Fritid','Träningsutrustning',4500],['Fritid','Skidor',7500],['Fritid','Konsertbiljetter',1800],['Fritid','Weekendresa',6500],
+ ['Övrigt','Kläder',2500],['Övrigt','Klocka',5500],['Övrigt','Present',1000],['Övrigt','Köksutrustning',3500],['Övrigt','Kaffe',45],['Övrigt','Restaurangmiddag',450]
+];
+const bills=[['Hyra',8500],['Mat och livsmedel',3500],['El',550],['Mobilabonnemang',299],['Internet',399],['Hemförsäkring',180],['Bilförsäkring',850],['Bensin / laddning',1400],['Parkering',600],['Gymkort',399],['Streaming',179]];
+let state={balance:32500,month:0,paid:[],history:[],job:'Civilingenjör'};
+try{const saved=localStorage.getItem('pengar-simulator-v2')||localStorage.getItem('civilingenjor-sim');if(saved){const old=JSON.parse(saved);state={...state,...old};if(!old.job)state.job='Civilingenjör'}}catch(e){}
+function activeJob(){return jobs.find(j=>j.name===state.job)||jobs[0]}
+function save(){try{localStorage.setItem('pengar-simulator-v2',JSON.stringify(state))}catch(e){}}
 function dateLabel(){return months[state.month%12]+' '+(2037+Math.floor(state.month/12))}
 function transact(name,amount){state.balance+=amount;state.history.push({name,amount,date:dateLabel()});render()}
-function buy(i){const [n,v]=purchases[i];if(state.balance>=v)transact('Köp: '+n,-v)}
-function pay(i){const [n,v]=bills[i];if(state.balance>=v&&!state.paid.includes(i)){state.paid.push(i);transact('Räkning: '+n,-v)}}
-document.getElementById('nextMonth').addEventListener('click',()=>{state.month++;state.paid=[];transact('Månadslön',salary)});
-document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('main>section.panel').forEach(x=>x.classList.toggle('hidden',x.id!==b.dataset.tab))}));
+function renderJobs(){const q=document.getElementById('jobSearch').value.toLowerCase();document.getElementById('jobItems').innerHTML=jobs.filter(j=>j.name.toLowerCase().includes(q)||j.area.toLowerCase().includes(q)).map(j=>`<div class="job ${state.job===j.name?'selected':''}"><strong>${j.name}</strong><small>${j.area}</small><b>${fmt(j.gross)} / mån före skatt</b><small>Ca ${fmt(j.net)} efter skatt</small>${state.job===j.name?'<button class="action secondary" disabled>Valt jobb</button>':`<button class="action" onclick="chooseJob('${j.name.replaceAll("'","\\'")}')">Välj jobb</button>`}</div>`).join('')||'<div class="empty">Inga jobb hittades.</div>'}
+function chooseJob(name){state.job=name;render()}
+function renderShop(){const cat=document.getElementById('category').value,q=document.getElementById('itemSearch').value.toLowerCase();const list=goods.filter(g=>(cat==='Alla'||g[0]===cat)&&g[1].toLowerCase().includes(q));document.getElementById('shopItems').innerHTML=list.map(g=>{const i=goods.indexOf(g);return `<div class="item"><div><strong>${g[1]}</strong><span>${g[0]} · ${fmt(g[2])}</span></div><button class="action" onclick="buy(${i})" ${state.balance<g[2]?'disabled':''}>Köp</button></div>`}).join('')||'<div class="empty">Inga saker hittades.</div>'}
+function renderBills(){document.getElementById('billItems').innerHTML=bills.map(([n,v],i)=>`<div class="item"><div><strong>${n}</strong><span>${fmt(v)} per månad</span></div><button class="action ${state.paid.includes(i)?'secondary':''}" onclick="pay(${i})" ${state.paid.includes(i)||state.balance<v?'disabled':''}>${state.paid.includes(i)?'Betald':'Betala'}</button></div>`).join('')}
+function render(){const j=activeJob();document.getElementById('balance').textContent=fmt(state.balance);document.getElementById('month').textContent=dateLabel();document.getElementById('salaryInfo').textContent='Månadslön efter skatt: '+fmt(j.net);document.getElementById('currentJob').textContent='Ditt jobb: '+j.name;document.getElementById('currentSalary').textContent=fmt(j.gross)+' före skatt / '+fmt(j.net)+' efter skatt';renderJobs();renderShop();renderBills();document.getElementById('log').innerHTML=state.history.length?state.history.slice().reverse().slice(0,80).map(x=>`<div class="logentry"><span>${x.name}<br><span style="color:var(--muted)">${x.date}</span></span><b class="${x.amount>=0?'plus':'minus'}">${x.amount>=0?'+':''}${fmt(x.amount)}</b></div>`).join(''):'<div class="empty">Inga transaktioner ännu.</div>';save()}
+function buy(i){const [cat,name,price]=goods[i];if(state.balance>=price)transact('Köp: '+name,-price)}
+function pay(i){const [name,price]=bills[i];if(state.balance>=price&&!state.paid.includes(i)){state.paid.push(i);transact('Räkning: '+name,-price)}}
+document.getElementById('nextMonth').addEventListener('click',()=>{state.month++;state.paid=[];transact('Månadslön – '+activeJob().name,activeJob().net)});
+document.getElementById('jobSearch').addEventListener('input',renderJobs);document.getElementById('category').addEventListener('change',renderShop);document.getElementById('itemSearch').addEventListener('input',renderShop);
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));['jobs','shop','bills','history'].forEach(id=>document.getElementById(id).classList.toggle('hidden',id!==b.dataset.tab))}));
+document.getElementById('reset').addEventListener('click',()=>{if(confirm('Vill du återställa hela spelet? Ditt saldo och historik nollställs.')){state={balance:32500,month:0,paid:[],history:[],job:'Civilingenjör'};render()}});
 render();
-</script>
-</body>
-                                         </html>
+</script></body></html>
