@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Civilingenjör – Pengasimulator</title>
+<style>
+:root{color-scheme:dark;--bg:#10131a;--panel:#1a202b;--panel2:#222b39;--text:#f4f6fb;--muted:#aab4c3;--accent:#79d6a5;--line:#303b4b;--red:#ff8585}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:680px;margin:0 auto;padding:22px 16px 40px}
+h1{font-size:20px;margin:0 0 14px;font-weight:650}
+.balance{background:linear-gradient(135deg,#203a34,#1a2930);border:1px solid #31584a;border-radius:18px;padding:20px;margin-bottom:16px}
+.balance small{color:#c4dfd1;letter-spacing:.04em}.money{font-size:36px;font-weight:750;margin:5px 0 2px;letter-spacing:-.04em}.sub{color:#c4dfd1;font-size:13px}
+.meta{display:flex;justify-content:space-between;gap:12px;margin-top:16px;color:#d4e4dc;font-size:13px}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:2px 0 12px}
+.tab{border:1px solid var(--line);background:var(--panel);color:var(--muted);padding:10px 14px;border-radius:12px;white-space:nowrap;font:inherit;cursor:pointer}
+.tab.active{background:#d9f8e7;color:#123426;border-color:#d9f8e7;font-weight:700}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}
+h2{font-size:17px;margin:0 0 5px}.hint{color:var(--muted);font-size:13px;margin:0 0 14px}
+.items{display:grid;gap:9px}
+.item{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--panel2);padding:12px;border-radius:12px}
+.item strong{display:block;font-size:14px}.item span{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+button.action{border:0;border-radius:10px;background:var(--accent);color:#10251b;padding:9px 12px;font-weight:750;cursor:pointer;white-space:nowrap}
+button.action:disabled{opacity:.35;cursor:not-allowed}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+input{min-width:0;width:100%;background:#111722;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:11px;font:inherit}
+.field{display:grid;gap:6px;margin:10px 0}.field label{font-size:13px;color:var(--muted)}
+.secondary{background:var(--panel2)!important;color:var(--text)!important;border:1px solid var(--line)!important}
+.log{display:grid;gap:8px}.logentry{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:13px}.plus{color:var(--accent)}.minus{color:var(--red)}
+.notice{color:var(--muted);font-size:12px;margin-top:12px;line-height:1.5}
+.hidden{display:none}.month{font-weight:650}
+@media(max-width:420px){main{padding:16px 12px}.money{font-size:32px}.item{align-items:flex-start}.item button{padding:8px 9px}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Civilingenjör – Pengasimulator</h1>
+  <section class="balance">
+    <small>DINA PENGAR</small>
+    <div class="money" id="balance">32 500 kr</div>
+    <div class="sub">Tillgängligt saldo</div>
+    <div class="meta"><span class="month" id="month">Januari 2037</span><span id="salary">Nästa lön: 32 500 kr</span></div>
+  </section>
+
+  <nav class="tabs" aria-label="Spelmeny">
+    <button class="tab active" data-tab="shop">Köpa</button>
+    <button class="tab" data-tab="bills">Räkningar</button>
+    <button class="tab" data-tab="salary">Lön</button>
+    <button class="tab" data-tab="history">Historik</button>
+  </nav>
+
+  <section class="panel" id="shop">
+    <h2>Saker att köpa</h2><p class="hint">Välj något att köpa. Kostnaden dras direkt från ditt saldo.</p>
+    <div class="items" id="shopItems"></div>
+  </section>
+  <section class="panel hidden" id="bills">
+    <h2>Räkningar</h2><p class="hint">Betala dina återkommande utgifter.</p>
+    <div class="items" id="billItems"></div>
+    <p class="notice">Räkningarna återställs när du går vidare till nästa månad.</p>
+  </section>
+  <section class="panel hidden" id="salary">
+    <h2>Din anställning</h2><p class="hint">Du arbetar som civilingenjör i Sverige.</p>
+    <div class="item"><div><strong>Månadslön före skatt</strong><span>Exempelvärde i simulatorn</span></div><b>42 000 kr</b></div>
+    <div class="item"><div><strong>Lön efter skatt</strong><span>Ungefärligt spelvärde</span></div><b>32 500 kr</b></div>
+    <div class="row"><button class="action" id="nextMonth">Gå till nästa månad + få lön</button></div>
+    <p class="notice">Spelet använder en förenklad nettolön. Verklig skatt beror bland annat på kommun och skattetabell.</p>
+  </section>
+  <section class="panel hidden" id="history">
+    <h2>Transaktioner</h2><p class="hint">Dina senaste köp, betalningar och löner.</p>
+    <div class="log" id="log"><div class="notice">Inga transaktioner ännu.</div></div>
+  </section>
+  <p class="notice">Kort simulator: köp saker, betala räkningar och få lön varje månad. Spelet sparar automatiskt i den här webbläsaren.</p>
+</main>
+<script>
+const fmt=n=>Math.round(n).toLocaleString('sv-SE')+' kr';
+let state={balance:32500,month:0,paid:[],history:[]};
+try{const saved=localStorage.getItem('civilingenjor-sim');if(saved)state={...state,...JSON.parse(saved)}}catch(e){}
+const months=['Januari','Februari','Mars','April','Maj','Juni','Juli','Augusti','September','Oktober','November','December'];
+const salary=32500;
+const purchases=[
+ ['Kaffe',45],['Middag på restaurang',250],['Nya hörlurar',1200],['Mobiltelefon',8500],
+ ['TV',9000],['Soffa',7500],['Gaming-PC',12000],['Semesterresa',8500],
+ ['Begagnad bil',115000],['Möbler till hemmet',18000]
+];
+const bills=[['Hyra',8500],['Mat',3500],['El',550],['Mobilabonnemang',299],['Internet',399],['Hemförsäkring',180]];
+function save(){localStorage.setItem('civilingenjor-sim',JSON.stringify(state))}
+function render(){
+ document.getElementById('balance').textContent=fmt(state.balance);
+ document.getElementById('month').textContent=months[state.month%12]+' '+(2037+Math.floor(state.month/12));
+ document.getElementById('salary').textContent='Nästa lön: '+fmt(salary);
+ document.getElementById('shopItems').innerHTML=purchases.map(([n,v],i)=>`<div class="item"><div><strong>${n}</strong><span>${fmt(v)}</span></div><button class="action" onclick="buy(${i})" ${state.balance<v?'disabled':''}>Köp</button></div>`).join('');
+ document.getElementById('billItems').innerHTML=bills.map(([n,v],i)=>`<div class="item"><div><strong>${n}</strong><span>${fmt(v)}</span></div><button class="action ${state.paid.includes(i)?'secondary':''}" onclick="pay(${i})" ${state.paid.includes(i)||state.balance<v?'disabled':''}>${state.paid.includes(i)?'Betald':'Betala'}</button></div>`).join('');
+ document.getElementById('log').innerHTML=state.history.length?state.history.slice().reverse().map(x=>`<div class="logentry"><span>${x.name}<br><span style="color:var(--muted)">${x.date}</span></span><b class="${x.amount>=0?'plus':'minus'}">${x.amount>=0?'+':''}${fmt(x.amount)}</b></div>`).join(''):'<div class="notice">Inga transaktioner ännu.</div>';
+ save();
+}
+function dateLabel(){return months[state.month%12]+' '+(2037+Math.floor(state.month/12))}
+function transact(name,amount){state.balance+=amount;state.history.push({name,amount,date:dateLabel()});render()}
+function buy(i){const [n,v]=purchases[i];if(state.balance>=v)transact('Köp: '+n,-v)}
+function pay(i){const [n,v]=bills[i];if(state.balance>=v&&!state.paid.includes(i)){state.paid.push(i);transact('Räkning: '+n,-v)}}
+document.getElementById('nextMonth').addEventListener('click',()=>{state.month++;state.paid=[];transact('Månadslön',salary)});
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('main>section.panel').forEach(x=>x.classList.toggle('hidden',x.id!==b.dataset.tab))}));
+render();
+</script>
+</body>
+                                         </html>
